@@ -1,0 +1,188 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "quantified-self-mcp"
+version = "0.12.0"
+description = "Local-first MCP server for Apple Health, Garmin, Fitbit, Oura, WHOOP and Health Connect data, with live sync and evidence-aware analytics"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+
+authors = [
+    {name = "Behnoud", email = "behnoud.mhm@gmail.com"},
+]
+keywords = [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "fastmcp",
+    "health",
+    "health-data",
+    "quantified-self",
+    "local-first",
+    "privacy",
+    "apple-health",
+    "garmin",
+    "fitbit",
+    "oura",
+    "oura-ring",
+    "whoop",
+    "health-connect",
+    "health-auto-export",
+    "auto-sync",
+    "wearables",
+    "hrv",
+    "sleep",
+    "claude",
+    "llm",
+]
+
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Utilities",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+
+dependencies = [
+    "fastmcp>=4.0.3,<5.0",
+    "pydantic>=2.13.5,<3.0",
+    "pyyaml>=6.0,<7.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/Thecimal/quantified-self-mcp"
+Repository = "https://github.com/Thecimal/quantified-self-mcp"
+Issues = "https://github.com/Thecimal/quantified-self-mcp/issues"
+Changelog = "https://github.com/Thecimal/quantified-self-mcp/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/Thecimal/quantified-self-mcp/tree/main/docs"
+Discussions = "https://github.com/Thecimal/quantified-self-mcp/discussions"
+
+[project.optional-dependencies]
+# See logic.py's "Database encryption" section and README.md. Not needed
+# unless HEALTH_DB_PASSPHRASE is set — everything works exactly as before
+# without it.
+encryption = ["sqlcipher3-binary>=0.5,<1.0"]
+# OS keychain storage for the live sync connectors' tokens (connectors/credentials.py). Optional: without it,
+# credentials can still be given in QS_* environment variables.
+sync = ["keyring>=24,<27"]
+
+[project.scripts]
+quantified-self-mcp = "server:main"
+quantified-self-init-db = "init_db:main"
+quantified-self-doctor = "doctor:main"
+quantified-self-backup = "db.backup:main"
+quantified-self-sync = "sync_cli:main"
+
+[tool.hatch.build.targets.wheel]
+include = [
+    "server.py",
+    "init_db.py",
+    "logic.py",
+    "metric_registry.py",
+    "analytics.py",
+    "evidence.py",
+    "import_adapters.py",
+    "data_health.py",
+    "doctor.py",
+    "errors.py",
+    "ingest.py",
+    "privacy.py",
+    "schemas.py",
+    "source_coverage.py",
+    "telemetry.py",
+    "sync_cli.py",
+    "connectors/*.py",
+    "tools/*.py",
+    "db/*.py",
+    "db/schema.sql",
+    "qs_evidence/*.py",
+    "qs_evidence/registry.yaml",
+    "integrations/jev/*.py",
+    "sample_data/*.py",
+    "sample_data/*.csv",
+    "sample_data/*.xml",
+    "sample_data/*.json",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "W",
+    "I",
+    "UP",
+    "B",
+]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = false
+warn_unused_configs = true
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+check_untyped_defs = true
+disallow_untyped_decorators = false
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = false
+exclude = ["^eval/"]
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = [
+    "sqlcipher3.*",
+    "generate_sample_data"
+]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+    "tests.*",
+    "qs_evidence.tests.*"
+]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+check_untyped_defs = false
+disallow_untyped_decorators = false
+
+[tool.coverage.run]
+source = ["."]
+omit = [
+    "tests/*",
+    "qs_evidence/tests/*",
+    "eval/*",
+    "setup.py"
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self.debug:",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "pass",
+    "raise ImportError"
+]

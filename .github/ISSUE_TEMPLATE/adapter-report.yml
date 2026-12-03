@@ -1,0 +1,104 @@
+name: Import problem (sanitized sample)
+description: An import doesn't match what your source app shows, with a sanitized sample to reproduce it.
+title: "[adapter] Provider: short summary"
+labels: ["adapter-validation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping validate the importers. We only fix problems that
+        can be reproduced with a sample.
+
+        **This template asks for health values, and issues are public.** If you
+        only want to check that an import works, use
+        [Import check (counts only)](https://github.com/Thecimal/quantified-self-mcp/issues/new?template=import_report.yml) instead: it
+        shares no values.
+
+        **Do not attach a full export.** It contains sensitive health data.
+        Trim it to a few days of the affected metric and run it through
+        `scripts/sanitize_export.py` first (see `docs/adapter-validation.md`).
+        Share only the days that differ.
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Provider
+      options:
+        - Apple Health
+        - Health Auto Export
+        - HealthSave
+        - Garmin
+        - Fitbit
+        - Google Fit
+        - WHOOP (API v2)
+        - Oura (API v2)
+        - Health Connect
+        - CSV
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: export_version
+    attributes:
+      label: App / export version
+      description: e.g. iOS and Health version, WHOOP API v2, Oura app version
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: quantified-self-mcp version and doctor output
+      description: Paste the output of `quantified-self-doctor`.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Import command you ran
+      placeholder: quantified-self-init-db sample.json --source oura
+    validations:
+      required: true
+  - type: dropdown
+    id: metric
+    attributes:
+      label: Affected metric
+      options:
+        - Steps
+        - Sleep
+        - Resting heart rate
+        - HRV
+        - Weight
+        - Body fat
+        - Workouts
+        - Water
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What the source app shows
+      description: Dates and values as shown in the provider's own app, for the few days that differ only.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What quantified-self-mcp returns
+      description: Dates and values from the tools or the database.
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sanitized sample (optional)
+      description: Output of the sanitizer, trimmed to a few days.
+      render: text
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I did not attach a raw or full export, and I removed identifiers.
+          required: true
+        - label: I re-imported the sanitized sample and the problem still reproduces.
